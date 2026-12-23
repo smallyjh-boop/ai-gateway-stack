@@ -29,13 +29,34 @@
       "listen_port": 10804
     }
   ],
+  "endpoints": [
+    {
+      "type": "wireguard",
+      "tag": "out-vps2",
+      "address": [
+        "10.0.0.2/32"
+      ],
+      "private_key": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+      "peers": [
+        {
+          "address": "198.51.100.2",
+          "port": 51820,
+          "public_key": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+          "allowed_ips": [
+            "0.0.0.0/0",
+            "::/0"
+          ]
+        }
+      ]
+    }
+  ],
   "outbounds": [
     {
       "type": "vless",
       "tag": "out-vps1",
       "server": "YOUR_VPS1_IP_OR_DOMAIN",
       "server_port": 443,
-      "uuid": "YOUR_VPS1_UUID",
+      "uuid": "00000000-0000-0000-0000-000000000000",
       "tls": {
         "enabled": true,
         "server_name": "YOUR_VPS1_SNI"
@@ -55,25 +76,9 @@
       "tag": "out-router2",
       "server": "192.168.1.2",
       "server_port": 1080
-    },
-    {
-      "type": "wireguard",
-      "tag": "out-vps2",
-      "server": "YOUR_VPS2_IP",
-      "server_port": 51820,
-      "local_address": [
-        "10.0.0.2/32"
-      ],
-      "private_key": "YOUR_WG_PRIVATE_KEY",
-      "peer_public_key": "YOUR_WG_PEER_PUBLIC_KEY"
-    },
-    {
-      "type": "block",
-      "tag": "block"
     }
   ],
   "route": {
-    "final": "block",
     "rules": [
       {
         "inbound": [
@@ -98,6 +103,9 @@
           "in-vps2"
         ],
         "outbound": "out-vps2"
+      },
+      {
+        "action": "reject"
       }
     ]
   }
