@@ -1,17 +1,13 @@
 services:
-  # 1. 入口层：向局域网暴露 API (:8317) 与控制台 (:18080)，不暴露上游凭据
+  # 1. 入口层：使用 host 直通模式（兼容 QNAP/NAS，规避 bridge 端口转发失败）
+  # 直接监听宿主机 :8317 (API) 与 :18080 (控制台)，反代到 ai-internal 固定内网 IP
   lan-edge:
     image: nginx:1.27-alpine
     container_name: ai-lan-edge
     restart: unless-stopped
-    ports:
-      - "${API_PORT:-8317}:8317"
-      - "${CONSOLE_PORT:-18080}:18080"
+    network_mode: host
     volumes:
       - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
-    networks:
-      - lan-net
-      - ai-internal
     depends_on:
       - cli-proxy-api
       - oh-my-cpa
@@ -29,7 +25,8 @@ services:
       - ./logs:/CLIProxyAPI/logs
       - ./plugins:/CLIProxyAPI/plugins
     networks:
-      - ai-internal
+      ai-internal:
+        ipv4_address: 172.30.10.10
     depends_on:
       - sing-box
 
@@ -52,7 +49,8 @@ services:
     volumes:
       - oh-my-cpa-data:/data
     networks:
-      - ai-internal
+      ai-internal:
+        ipv4_address: 172.30.10.20
     depends_on:
       - cli-proxy-api
 
@@ -65,8 +63,9 @@ services:
     volumes:
       - ./sing-box/config.json:/etc/sing-box/config.json:ro
     networks:
-      - ai-internal
-      - egress-net
+      ai-internal:
+        ipv4_address: 172.30.10.30
+      egress-net: {}
 
   # 5. 可选：DeepSeek 免费网页转 API（按需用 --profile deepseek-web 启动）
   # 同样锁在 ai-internal 内，强制走 sing-box 的 10804 出口，防直连泄漏
@@ -102,8 +101,9 @@ networks:
   ai-internal:
     driver: bridge
     internal: true
-  lan-net:
-    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.30.10.0/24
   egress-net:
     driver: bridge
 
