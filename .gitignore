@@ -1,0 +1,17 @@
+# Runtime secrets & generated configs (NEVER commit)
+.env
+config.yaml
+
+# Runtime data & logs
+auths/
+logs/
+plugins/
+
+# Optional DeepSeek web auth & local files
+deepseek-web/deepseek-auth.json
+deepseek-web/node_modules/
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+*.swp

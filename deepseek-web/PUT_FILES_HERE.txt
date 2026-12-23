@@ -1,0 +1,9 @@
+将 FreeDeepseekAPI-EN 仓库文件（包含 Containerfile、package.json、server.js、lib/）
+以及在电脑上运行 `npm run auth` 导出的 `deepseek-auth.json` 放到本目录中，
+然后回到上级目录执行：
+
+  docker compose --profile deepseek-web up -d --build
+
+启动后在 Oh My CPA 控制台新增 OpenAI 兼容上游：
+  Base URL : http://free-deepseek-api:9655/v1
+  API Key  : .env 中的 DS_PROXY_KEY

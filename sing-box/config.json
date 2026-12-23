@@ -1,0 +1,104 @@
+{
+  "log": {
+    "level": "info",
+    "timestamp": true
+  },
+  "inbounds": [
+    {
+      "type": "socks",
+      "tag": "in-vps1",
+      "listen": "0.0.0.0",
+      "listen_port": 10801
+    },
+    {
+      "type": "socks",
+      "tag": "in-vps-isp",
+      "listen": "0.0.0.0",
+      "listen_port": 10802
+    },
+    {
+      "type": "socks",
+      "tag": "in-router2",
+      "listen": "0.0.0.0",
+      "listen_port": 10803
+    },
+    {
+      "type": "socks",
+      "tag": "in-vps2",
+      "listen": "0.0.0.0",
+      "listen_port": 10804
+    }
+  ],
+  "outbounds": [
+    {
+      "type": "vless",
+      "tag": "out-vps1",
+      "server": "YOUR_VPS1_IP_OR_DOMAIN",
+      "server_port": 443,
+      "uuid": "YOUR_VPS1_UUID",
+      "tls": {
+        "enabled": true,
+        "server_name": "YOUR_VPS1_SNI"
+      }
+    },
+    {
+      "type": "socks",
+      "tag": "out-static-isp",
+      "server": "YOUR_STATIC_ISP_IP",
+      "server_port": 12345,
+      "username": "YOUR_ISP_USERNAME",
+      "password": "YOUR_ISP_PASSWORD",
+      "detour": "out-vps1"
+    },
+    {
+      "type": "socks",
+      "tag": "out-router2",
+      "server": "192.168.1.2",
+      "server_port": 1080
+    },
+    {
+      "type": "wireguard",
+      "tag": "out-vps2",
+      "server": "YOUR_VPS2_IP",
+      "server_port": 51820,
+      "local_address": [
+        "10.0.0.2/32"
+      ],
+      "private_key": "YOUR_WG_PRIVATE_KEY",
+      "peer_public_key": "YOUR_WG_PEER_PUBLIC_KEY"
+    },
+    {
+      "type": "block",
+      "tag": "block"
+    }
+  ],
+  "route": {
+    "final": "block",
+    "rules": [
+      {
+        "inbound": [
+          "in-vps1"
+        ],
+        "outbound": "out-vps1"
+      },
+      {
+        "inbound": [
+          "in-vps-isp"
+        ],
+        "outbound": "out-static-isp"
+      },
+      {
+        "inbound": [
+          "in-router2"
+        ],
+        "outbound": "out-router2"
+      },
+      {
+        "inbound": [
+          "in-vps2"
+        ],
+        "outbound": "out-vps2"
+      }
+    ]
+  }
+}

@@ -1,0 +1,18 @@
+# CLIProxyAPI v8 初始配置（由 setup.sh 自动注入管理密码）
+host: ""
+port: 8317
+
+# 允许同内网的 Oh My CPA 控制台连接管理接口
+management:
+  allow-remote: true
+  secret-key: "__CPA_MANAGEMENT_KEY__"
+
+# 开启用量统计供 Oh My CPA 持久化采集
+usage-statistics-enabled: true
+
+# OAuth 凭证目录
+auth-dir: "~/.cli-proxy-api"
+
+# 默认全局出站代理（指向 sing-box 的 10801 VPS1 出口；单账号可在凭证里用 proxy_url 覆盖）
+requests:
+  proxy-url: "socks5://sing-box:10801"
